@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlackAngus Steakhouse | Premium Et Lezzetleri</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="navbar">
+    <div class="logo-container">
+        <div class="moon-logo" onclick="toggleTheme()">🌙</div>
+        <div class="logo">
+            🥩 BLACKANGUS STEAKHOUSE
+            <span>PREMIUM ET & IZGARA</span>
+        </div>
+    </div>
+    <div class="header-controls">
+        <div class="language-selector">
+            <button class="lang-main-btn" onclick="toggleLanguageDropdown()">
+                <span id="selectedLang">🇹🇷 Türkçe</span>
+                <i>▼</i>
+            </button>
+            <div class="lang-dropdown" id="langDropdown">
+                <button onclick="changeLanguage('tr')" class="active" data-lang="tr">🇹🇷 Türkçe</button>
+                <button onclick="changeLanguage('en')" data-lang="en">🇬🇧 English</button>
+                <button onclick="changeLanguage('de')" data-lang="de">🇩🇪 Deutsch</button>
+                <button onclick="changeLanguage('fr')" data-lang="fr">🇫🇷 Français</button>
+                <button onclick="changeLanguage('ru')" data-lang="ru">🇷🇺 Русский</button>
+            </div>
+        </div>
+        
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">🌙</button>
+        
+        <div class="nav-btns">
+            <span id="welcome-msg"></span>
+            <button id="loginBtn" onclick="openModal('login')">Giriş Yap</button>
+            <button id="regBtn" onclick="openModal('register')">Kayıt Ol</button>
+            <button id="myOrdersBtn" onclick="showMyOrders()" style="display: none;">📋 Siparişlerim</button>
+            <button id="logoutBtn" onclick="logout()" style="display: none;">Çıkış Yap</button>
+            <button id="adminBtn" onclick="toggleAdminPanel()" style="display: none;">Admin</button>
+        </div>
+    </div>
+</header>
+
+<!-- Scroll Top Button -->
+<button class="scroll-top" onclick="scrollToTop()" id="scrollTop">↑</button>
+
+<div class="container">
+    <!-- LEFT COLUMN: Menu -->
+    <div class="menu-column">
+        <!-- AI Assistant -->
+        <div class="ai-assistant">
+            <div class="ai-title"><span>🤖 Yapay Zeka Asistanı</span></div>
+            <div class="ai-content">
+                <div class="ai-question" id="aiQuestion">Size nasıl yardımcı olabilirim?</div>
+                <div class="ai-options">
+                    <button class="ai-option" onclick="askAI('budget')">Bütçeme göre öner</button>
+                    <button class="ai-option" onclick="askAI('popular')">En popüler yemekler</button>
+                    <button class="ai-option" onclick="askAI('light')">Hafif yemekler</button>
+                    <button class="ai-option" onclick="askAI('heavy')">Doyurucu yemekler</button>
+                    <button class="ai-option" onclick="askAI('romantic')">Romantik akşam önerisi</button>
+                    <button class="ai-option" onclick="askAI('surprise')">Beni şaşırt 🤯</button>
+                </div>
+                <div class="ai-response" id="aiResponse" style="display: none;">
+                    <div class="ai-response-title" id="aiResponseTitle"></div>
+                    <div id="aiResponseList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Special -->
+        <div class="specials-box" id="dailySpecial" style="display: none;" onclick="addSpecialToCart()">
+            <h3>🔥 GÜNÜN SPESİYALİ</h3>
+            <div id="specialContent"></div>
+        </div>
+
+        <!-- Popular Items -->
+        <div class="popular-section" id="popularSection" style="display: none;">
+            <div class="popular-title"><span>🔥 En Popüler</span></div>
+            <div class="popular-items" id="popularList"></div>
+        </div>
+
+        <!-- Favorites -->
+        <div class="favorite-section" id="favoritesSection" style="display: none;">
+            <div class="favorite-title"><span>❤️ Favori Ürünlerim</span></div>
+            <div class="favorites-list" id="favoritesList"></div>
+        </div>
+
+        <!-- Search -->
+        <!-- Arama kutusunun yanına sesli arama butonu -->
+<div style="position: relative; width: 100%;">
+    <input type="text" class="search-box" id="searchFood" placeholder="Yemek ara... (steak, kebap, çorba, içecek...)" oninput="searchMenu()">
+    <button class="voice-search-btn" onclick="voiceSearch()" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 24px; cursor: pointer;">🎤</button>
+</div>
+
+        <!-- Category Tabs -->
+        <div id="m-title">🥩 Tümü Izgaralar</div>
+        <div class="category-info">
+            <div class="category-tabs" id="categoryTabs"></div>
+            <span class="item-count" id="item-count">0 çeşit</span>
+        </div>
+
+        <!-- Menu Grid -->
+        <div class="menu-grid" id="menu"></div>
+
+        <!-- Reviews Section -->
+        <div class="reviews-section">
+            <div class="reviews-title"><span>⭐ Müşteri Yorumları</span></div>
+            
+            <div class="rating-summary">
+                <div class="average-rating">
+                    <div class="average-number" id="avgRating">0</div>
+                    <div class="stars-container" id="avgStars">
+                        <span class="star empty">★</span>
+                        <span class="star empty">★</span>
+                        <span class="star empty">★</span>
+                        <span class="star empty">★</span>
+                        <span class="star empty">★</span>
+                    </div>
+                    <div class="total-reviews" id="totalReviews">0 yorum</div>
+                </div>
+                <div class="rating-bars" id="ratingBars"></div>
+            </div>
+
+            <!-- Review Form -->
+            <div class="review-form" id="reviewFormContainer" style="display: none;">
+                <h4>✍️ Yorum Yap</h4>
+                <div class="rating-select">
+                    <span>Puanınız:</span>
+                    <div class="star-rating" id="starRating">
+                        <span class="star" data-rating="1">☆</span>
+                        <span class="star" data-rating="2">☆</span>
+                        <span class="star" data-rating="3">☆</span>
+                        <span class="star" data-rating="4">☆</span>
+                        <span class="star" data-rating="5">☆</span>
+                    </div>
+                </div>
+                <select id="reviewProduct" class="reservation-input"></select>
+                <textarea id="reviewText" class="review-input" placeholder="Yorumunuz... (en az 10 karakter)"></textarea>
+                <button class="submit-review-btn" onclick="submitReview()">Yorumu Gönder</button>
+            </div>
+
+            <!-- Reviews List -->
+            <div class="reviews-list" id="reviewsList"></div>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Cart & Sidebar -->
+    <div class="cart-wrapper">
+        <!-- Cart -->
+        <div class="cart-box">
+            <h3>🛒 Sipariş Sepeti <button onclick="clearCart()" class="clear-cart-btn" id="clearCartBtn" style="display: none;">🗑️ Temizle</button></h3>
+            <div id="cart-list">
+                <div class="empty-cart">
+                    <div class="empty-cart-icon">🥩</div>
+                    <div>Sepetiniz şu an boş</div>
+                    <div style="font-size: 12px; margin-top: 5px;">Lezzetli etlerimizi keşfedin!</div>
+                </div>
+            </div>
+            <div class="cart-total">
+                <span>Toplam Tutar:</span>
+                <span id="total-price">0</span> TL
+            </div>
+            <button class="confirm-order-btn" id="confirmOrderBtn" onclick="confirmOrder()" disabled>Siparişi Onayla</button>
+        </div>
+
+        <!-- Combos -->
+        <div class="combo-section">
+            <div class="combo-title"><span>🎁 Özel Kombinasyonlar</span></div>
+            <div class="combo-menu-tabs">
+                <button class="combo-menu-tab active" onclick="filterCombos('all')">Tümü</button>
+                <button class="combo-menu-tab" onclick="filterCombos('standart')">Standart</button>
+                <button class="combo-menu-tab" onclick="filterCombos('alkollu')">Alkollü</button>
+                <button class="combo-menu-tab" onclick="filterCombos('ozel')">Özel</button>
+            </div>
+            <div class="combo-grid" id="comboGrid"></div>
+        </div>
+
+        <!-- Table Map -->
+        <div class="map-section">
+            <div class="map-title"><span>🗺️ Masa Haritası</span></div>
+            <div class="restaurant-layout">
+                <div class="zone-tabs">
+                    <button class="zone-tab indoor active" onclick="filterTables('indoor')">🏠 İç Mekan</button>
+                    <button class="zone-tab outdoor" onclick="filterTables('outdoor')">🌳 Dış Mekan</button>
+                    <button class="zone-tab private" onclick="filterTables('private')">🚪 Özel Oda</button>
+                </div>
+                <div class="restaurant-border">
+                    <div class="tables-grid" id="tablesGrid"></div>
+                </div>
+                <div class="table-legend">
+                    <div class="legend-item"><div class="legend-color indoor"></div><span>İç Mekan</span></div>
+                    <div class="legend-item"><div class="legend-color outdoor"></div><span>Dış Mekan</span></div>
+                    <div class="legend-item"><div class="legend-color private"></div><span>Özel Oda</span></div>
+                    <div class="legend-item"><div class="legend-color occupied"></div><span>Dolu</span></div>
+                    <div class="legend-item"><div class="legend-color selected"></div><span>Seçili</span></div>
+                </div>
+                <div class="selected-table-info" id="selectedTableInfo">Henüz masa seçilmedi</div>
+            </div>
+        </div>
+
+        <!-- Reservation -->
+        <div class="reservation-section">
+            <div class="reservation-title"><span>📅 Masa Rezervasyonu</span></div>
+            <div class="reservation-form">
+                <input type="hidden" id="selectedTableNumber" value="">
+                <input type="hidden" id="selectedTableZone" value="">
+                <input type="text" class="reservation-input" id="resName" placeholder="Adınız Soyadınız">
+                <input type="tel" class="reservation-input" id="resPhone" placeholder="Telefon Numaranız">
+                <input type="email" class="reservation-input" id="resEmail" placeholder="E-posta Adresiniz">
+                <input type="date" class="reservation-input" id="resDate">
+                <input type="time" class="reservation-input" id="resTime">
+                <select class="reservation-input" id="resGuests">
+                    <option value="">Kişi Sayısı</option>
+                    <option value="1">1 Kişi</option>
+                    <option value="2">2 Kişi</option>
+                    <option value="3">3 Kişi</option>
+                    <option value="4">4 Kişi</option>
+                    <option value="5">5 Kişi</option>
+                    <option value="6">6 Kişi</option>
+                    <option value="7">7 Kişi</option>
+                    <option value="8">8 Kişi</option>
+                    <option value="10+">10+ Kişi</option>
+                </select>
+                <textarea class="reservation-input" id="resNotes" placeholder="Özel Notlar (isteğe bağlı)" rows="3"></textarea>
+                <button class="reservation-btn" onclick="makeReservation()">📅 Rezervasyon Yap</button>
+                <p style="text-align: center; font-size: 13px; color: var(--text-secondary); margin-top: 10px;">🕒 Rezervasyon Saatleri: 07:00 - 03:00</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Panel -->
+<div class="admin-panel" id="adminPanel" style="display: none; margin: 0 5%; max-width: 1600px;">
+    <div class="admin-title">👑 Admin Paneli</div>
+    <div class="admin-tabs">
+        <button class="admin-tab active" onclick="showAdminTab('orders')">📦 Siparişler</button>
+        <button class="admin-tab" onclick="showAdminTab('reservations')">📅 Rezervasyonlar</button>
+        <button class="admin-tab" onclick="showAdminTab('reviews')">⭐ Yorumlar</button>
+        <button class="admin-tab" onclick="showAdminTab('users')">👥 Kullanıcılar</button>
+        <button class="admin-tab" onclick="showAdminTab('tables')">🪑 Masalar</button>
+    </div>
+
+    <!-- Orders Tab -->
+    <div class="admin-tab-content" id="adminOrders">
+        <table class="admin-table">
+            <thead>
+                <tr><th>ID</th><th>Kullanıcı</th><th>Ürünler</th><th>Tutar</th><th>Tarih</th><th>Durum</th><th>İşlem</th></tr>
+            </thead>
+            <tbody id="adminOrdersList"></tbody>
+        </table>
+    </div>
+
+    <!-- Reservations Tab -->
+    <div class="admin-tab-content" id="adminReservations" style="display: none;">
+        <table class="admin-table">
+            <thead>
+                <tr><th>ID</th><th>Ad</th><th>Telefon</th><th>Tarih</th><th>Saat</th><th>Kişi</th><th>Masa</th><th>Bölge</th><th>Durum</th><th>İşlem</th></tr>
+            </thead>
+            <tbody id="adminReservationsList"></tbody>
+        </table>
+    </div>
+
+    <!-- Reviews Tab -->
+    <div class="admin-tab-content" id="adminReviews" style="display: none;">
+        <table class="admin-table">
+            <thead>
+                <tr><th>ID</th><th>Kullanıcı</th><th>Ürün</th><th>Puan</th><th>Yorum</th><th>Tarih</th><th>İşlem</th></tr>
+            </thead>
+            <tbody id="adminReviewsList"></tbody>
+        </table>
+    </div>
+
+    <!-- Users Tab -->
+    <div class="admin-tab-content" id="adminUsers" style="display: none;">
+        <table class="admin-table">
+            <thead>
+                <tr><th>ID</th><th>Ad Soyad</th><th>E-posta</th><th>Bakiye</th><th>Admin</th><th>İşlem</th></tr>
+            </thead>
+            <tbody id="adminUsersList"></tbody>
+        </table>
+    </div>
+
+    <!-- Tables Tab -->
+    <div class="admin-tab-content" id="adminTables" style="display: none;">
+        <table class="admin-table">
+            <thead>
+                <tr><th>Masa No</th><th>Bölge</th><th>Durum</th><th>İşlem</th></tr>
+            </thead>
+            <tbody id="adminTablesList"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Auth Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="auth-box">
+        <h3 id="modalTitle">Giriş Yap</h3>
+        <input type="text" id="auth-name" placeholder="Ad Soyad" style="display: none;">
+        <input type="email" id="auth-email" placeholder="E-posta adresiniz">
+        
+        <!-- Şifre alanı - DIV wrapper ile -->
+        <div class="password-field-wrapper">
+            <input type="password" id="auth-pass" placeholder="Şifreniz">
+            <button type="button" class="password-toggle-btn" id="togglePasswordBtn" onclick="togglePasswordVisibility('auth-pass', 'togglePasswordBtn')">
+                👁️
+            </button>
+        </div>
+        
+        <button class="auth-btn" id="authActionBtn" onclick="finishAuth()">Giriş Yap</button>
+        <button class="close-btn" onclick="closeModal()">Kapat</button>
+    </div>
+</div>
+<!-- Review Modal -->
+<div class="modal-overlay" id="reviewModal" style="display: none;">
+    <div class="auth-box" style="text-align: center;">
+        <h3>📝 Bilgi</h3>
+        <p id="reviewModalMessage" style="margin: 20px 0; font-size: 16px;"></p>
+        <button class="close-btn" onclick="closeReviewModal()">Kapat</button>
+    </div>
+</div>
+
+<!-- Reply Modal -->
+<div class="modal-overlay" id="replyModal" style="display: none;">
+    <div class="auth-box">
+        <h3>💬 Cevap Ver</h3>
+        <input type="hidden" id="replyReviewId">
+        <p id="replyToInfo" style="margin-bottom: 15px; color: var(--text-secondary);"></p>
+        <textarea id="replyText" class="review-input" placeholder="Cevabınızı yazın..."></textarea>
+        <button class="auth-btn" onclick="submitReply()">Cevabı Gönder</button>
+        <button class="close-btn" onclick="closeReplyModal()">Kapat</button>
+    </div>
+</div>
+
+<!-- Edit Review Modal -->
+<div class="modal-overlay" id="editReviewModal" style="display: none;">
+    <div class="auth-box">
+        <h3>✏️ Yorumu Düzenle</h3>
+        <input type="hidden" id="editReviewId">
+        <div class="rating-select" style="margin-bottom: 15px;">
+            <span>Puanınız:</span>
+            <div class="star-rating" id="editStarRating">
+                <span class="star" data-rating="1">☆</span>
+                <span class="star" data-rating="2">☆</span>
+                <span class="star" data-rating="3">☆</span>
+                <span class="star" data-rating="4">☆</span>
+                <span class="star" data-rating="5">☆</span>
+            </div>
+        </div>
+        <select id="editReviewProduct" class="reservation-input"></select>
+        <textarea id="editReviewText" class="review-input" placeholder="Yorumunuz..."></textarea>
+        <button class="auth-btn" onclick="saveEditedReview()">Kaydet</button>
+        <button class="close-btn" onclick="closeEditModal()">Kapat</button>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer>
+    <div class="footer-content">
+        <div class="footer-logo">🥩 BLACKANGUS STEAKHOUSE</div>
+        <div class="footer-links">
+            <a href="#" id="footerAbout">Hakkımızda</a>
+            <a href="#" id="footerContact">İletişim</a>
+            <a href="#" id="footerReservation">Rezervasyon</a>
+            <a href="#" id="footerMenu">Menü</a>
+            <a href="#" id="footerChef">Şefin Tavsiyesi</a>
+        </div>
+        <div class="copyright">© 2026 BlackAngus Steakhouse. Tüm Hakları Saklıdır. | Premium Et Lezzetleri</div>
+    </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
